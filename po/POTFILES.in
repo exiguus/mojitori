@@ -1,0 +1,6 @@
+# List of source files containing translatable strings.
+# Please keep this file sorted alphabetically.
+data/net.trowell.mojitori.desktop.in
+data/net.trowell.mojitori.metainfo.xml.in
+data/net.trowell.mojitori.gschema.xml
+src/window.ui

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Mojitori
+Exec=mojitori
+Icon=net.trowell.mojitori
+Terminal=false
+Type=Application
+Categories=Utility;
+Keywords=GTK;
+StartupNotify=true
+DBusActivatable=true

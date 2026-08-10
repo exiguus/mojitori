@@ -1,0 +1,13 @@
+[package]
+name = "mojitori"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+adw = { package = "libadwaita", version = "0.9", features = ["v1_9"] }
+async-channel = { version = "2.5" }
+gettext-rs = { version = "0.7", features = ["gettext-system"] }
+gtk = { version = "0.11", package = "gtk4", features = ["gnome_50"] }
+image = { version = "0.25" }
+oar-ocr = { version = "0.7", features = ["openvino"] }
+ort = "2.0.0-rc.12"

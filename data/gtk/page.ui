@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <requires lib="Adw" version="1.0"/>
+  <template class="MojitoriPage" parent="AdwBreakpointBin">
+    <property name="width-request">360</property>
+    <property name="height-request">300</property>
+    <property name="child">
+      <object class="GtkStack" id="stack">
+        <property name="transition-type">crossfade</property>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">loading</property>
+            <property name="child">
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
+                <property name="spacing">12</property>
+                <property name="valign">center</property>
+                <property name="halign">center</property>
+                <property name="vexpand">True</property>
+                <child>
+                  <object class="GtkSpinner">
+                    <property name="spinning">True</property>
+                    <property name="width-request">32</property>
+                    <property name="height-request">32</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Extracting text…</property>
+                    <style>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">content</property>
+            <property name="child">
+              <object class="AdwNavigationSplitView" id="page_split_view">
+                <property name="sidebar-width-fraction">0.5</property>
+                <property name="min-sidebar-width">270</property>
+                <property name="max-sidebar-width">1024</property>
+                <property name="sidebar">
+                  <object class="AdwNavigationPage">
+                    <property name="title" translatable="yes">Image</property>
+                    <property name="child">
+                          <object class="GtkOverlay" id="pane_overlay">
+                            <property name="child">
+                              <object class="MojitoriZoomView" id="zoom_view"/>
+                            </property>
+                            <child type="overlay">
+                              <object class="GtkRevealer" id="zoom_controls_revealer">
+                                <property name="transition-type">crossfade</property>
+                                <property name="transition-duration">300</property>
+                                <property name="halign">end</property>
+                                <property name="valign">end</property>
+                                <property name="margin-bottom">12</property>
+                                <property name="margin-end">12</property>
+                                <property name="child">
+                                  <object class="GtkBox" id="zoom_controls">
+                                    <property name="orientation">horizontal</property>
+                                    <style>
+                                      <class name="osd-box"/>
+                                    </style>
+                                    <child>
+                                      <object class="GtkRevealer" id="zoom_info_revealer">
+                                        <property name="transition-type">slide-right</property>
+                                        <property name="transition-duration">300</property>
+                                        <property name="child">
+                                          <object class="GtkBox">
+                                            <property name="spacing">6</property>
+                                            <child>
+                                              <object class="GtkButton" id="reset_zoom_button">
+                                                <property name="icon-name">zoom-fit-best-symbolic</property>
+                                                <property name="tooltip-text" translatable="yes">Reset Zoom</property>
+                                                <style>
+                                                  <class name="flat"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                            <child>
+                                              <object class="GtkMenuButton" id="zoom_level_button">
+                                                <property name="margin-end">6</property>
+                                                <property name="menu-model">zoom_menu</property>
+                                                <property name="tooltip-text" translatable="yes">Zoom to Specific Level</property>
+                                                <property name="child">
+                                                  <object class="GtkLabel" id="zoom_label">
+                                                    <property name="label">100%</property>
+                                                    <property name="margin-start">4</property>
+                                                    <property name="margin-end">4</property>
+                                                    <property name="width-chars">5</property>
+                                                    <property name="xalign">0.5</property>
+                                                  </object>
+                                                </property>
+                                                <style>
+                                                  <class name="flat"/>
+                                                  <class name="zoom-label"/>
+                                                </style>
+                                              </object>
+                                            </child>
+                                          </object>
+                                        </property>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox">
+                                        <property name="spacing">6</property>
+                                        <child>
+                                          <object class="GtkButton" id="zoom_out_button">
+                                            <property name="icon-name">loupe-minus-large-symbolic</property>
+                                            <property name="tooltip-text" translatable="yes">Zoom Out</property>
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="zoom_in_button">
+                                            <property name="icon-name">loupe-plus-large-symbolic</property>
+                                            <property name="tooltip-text" translatable="yes">Zoom In</property>
+                                            <style>
+                                              <class name="flat"/>
+                                            </style>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                  </object>
+                                </property>
+                              </object>
+                            </child>
+                          </object>
+                    </property>
+                  </object>
+                </property>
+                <property name="content">
+                  <object class="AdwNavigationPage">
+                    <property name="title" translatable="yes">Extracted Text</property>
+                    <property name="child">
+                      <object class="GtkScrolledWindow">
+                        <property name="vexpand">True</property>
+                        <property name="child">
+                          <object class="AdwClamp" id="preview_clamp">
+                            <property name="maximum-size">720</property>
+                            <property name="tightening-threshold">480</property>
+                            <property name="child">
+                              <object class="GtkListBox" id="paragraph_list">
+                                <property name="selection-mode">none</property>
+                                <property name="margin-top">12</property>
+                                <property name="margin-bottom">12</property>
+                                <property name="margin-start">12</property>
+                                <property name="margin-end">12</property>
+                                <style>
+                                  <class name="paragraph-list"/>
+                                </style>
+                              </object>
+                            </property>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+    <child>
+      <object class="AdwBreakpoint">
+        <condition>max-width: 540sp</condition>
+        <setter object="page_split_view" property="collapsed">True</setter>
+        <setter object="page_split_view" property="show-content">True</setter>
+      </object>
+    </child>
+  </template>
+  <menu id="zoom_menu">
+    <section>
+      <item>
+        <attribute name="label">25%</attribute>
+        <attribute name="action">page.set-zoom-level</attribute>
+        <attribute name="target" type="i">25</attribute>
+      </item>
+      <item>
+        <attribute name="label">50%</attribute>
+        <attribute name="action">page.set-zoom-level</attribute>
+        <attribute name="target" type="i">50</attribute>
+      </item>
+      <item>
+        <attribute name="label">75%</attribute>
+        <attribute name="action">page.set-zoom-level</attribute>
+        <attribute name="target" type="i">75</attribute>
+      </item>
+      <item>
+        <attribute name="label">100%</attribute>
+        <attribute name="action">page.set-zoom-level</attribute>
+        <attribute name="target" type="i">100</attribute>
+      </item>
+      <item>
+        <attribute name="label">150%</attribute>
+        <attribute name="action">page.set-zoom-level</attribute>
+        <attribute name="target" type="i">150</attribute>
+      </item>
+      <item>
+        <attribute name="label">200%</attribute>
+        <attribute name="action">page.set-zoom-level</attribute>
+        <attribute name="target" type="i">200</attribute>
+      </item>
+      <item>
+        <attribute name="label">400%</attribute>
+        <attribute name="action">page.set-zoom-level</attribute>
+        <attribute name="target" type="i">400</attribute>
+      </item>
+    </section>
+  </menu>
+</interface>
