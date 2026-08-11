@@ -78,11 +78,11 @@
     background-color: alpha(var(--accent-color), 0.08);
 }
 
-.paragraph-heading {
-    font-weight: bold;
-    font-size: 1.4em;
-}
-
 .paragraph-mono {
     font-family: monospace;
+}
+
+.doc-title, .header {
+    font-weight: bold;
+    font-size: 1.4em;
 }

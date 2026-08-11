@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-use gtk::{gdk, glib, graphene, gsk, prelude::*, subclass::prelude::*};
+use adw;
+use gtk::{glib, graphene, gsk, prelude::*, subclass::prelude::*};
 use std::cell::{Cell, RefCell};
 
 use crate::page::ParagraphBox;
@@ -30,7 +31,20 @@ mod imp {
     impl ObjectImpl for MojitoriBoundingBoxLayer {
         fn constructed(&self) {
             self.parent_constructed();
-            self.obj().set_can_target(false);
+            let obj = self.obj();
+            obj.set_can_target(false);
+
+            // Redraw whenever the system (or app-overridden) accent color
+            // changes, so the highlight stays in sync.
+            let style_manager = adw::StyleManager::default();
+            style_manager.connect_notify_local(
+                Some("accent-color-rgba"),
+                glib::clone!(
+                    #[weak]
+                    obj,
+                    move |_, _| obj.queue_draw()
+                ),
+            );
         }
     }
 
@@ -66,12 +80,17 @@ mod imp {
                 )
             };
 
-            let color = gdk::RGBA::new(0.35, 0.65, 1.0, 0.9);
+            // Pull the live system accent color instead of hardcoding blue.
+            let accent = adw::StyleManager::default().accent_color_rgba();
+
+            let mut color = accent;
+            color.set_alpha(0.9);
             let widths = [1.5, 1.5, 1.5, 1.5];
             let colors = [color, color, color, color];
 
-            let focus_fill = gdk::RGBA::new(0.35, 0.65, 1.0, 0.18);
-            let focus_color = gdk::RGBA::new(0.35, 0.65, 1.0, 1.0);
+            let mut focus_fill = accent;
+            focus_fill.set_alpha(0.18);
+            let focus_color = accent;
             let focus_widths = [2.0, 2.0, 2.0, 2.0];
             let focus_colors = [focus_color; 4];
 

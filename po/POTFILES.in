@@ -3,4 +3,6 @@
 data/net.trowell.mojitori.desktop.in
 data/net.trowell.mojitori.metainfo.xml.in
 data/net.trowell.mojitori.gschema.xml
-src/window.ui
+data/gtk/page.ui
+data/gtk/shortcuts-dialog.ui
+data/gtk/window.ui

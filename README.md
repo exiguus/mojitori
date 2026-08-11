@@ -6,7 +6,7 @@ Extract text from images
 
 High-performance optical character recognition for extracting text from image files.
 
-- **High accuracy**: Built on PP-OCRv6, a lightweight yet high-performance OCR inference engine.
+- **High accuracy**: Built on PP-OCRv6, a lightweight, high-performance OCR inference engine.
 - **Multilingual**: Can extract text from fifty languages.
 - **Fully offline**: No internet connection required.
 - **Hardware accelerated**: Runs on Intel NPUs if available, falling back to GPU and CPU.
