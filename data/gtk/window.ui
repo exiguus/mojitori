@@ -42,7 +42,7 @@
                             <property name="label" translatable="yes">_Open…</property>
                             <property name="use-underline">True</property>
                             <property name="halign">center</property>
-                            <property name="action-name">win.open</property>
+                            <property name="action-name">window.open</property>
                             <style>
                               <class name="pill"/>
                               <class name="suggested-action"/>
@@ -87,7 +87,7 @@
                                   </object>
                                 </child>
                                 <property name="tooltip-text" translatable="yes" context="tooltip for opening">Open Files</property>
-                                <property name="action-name">win.open</property>
+                                <property name="action-name">window.open</property>
                               </object>
                             </child>
                             <child type="end">

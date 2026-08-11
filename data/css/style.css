@@ -1,3 +1,4 @@
+/* --- Theme variables --- */
 :root {
   --osd-background-color: rgba(240, 240, 240, 0.75);
   --border-color: rgba(0, 0, 0, 0.15);
@@ -24,6 +25,8 @@
   }
 }
 
+/* --- Window controls / OSD --- */
+
 .header-osd windowcontrols button image {
   background-color: var(--osd-background-color);
   background-image: none;
@@ -36,6 +39,8 @@
   padding: 6px;
   border: 1px solid var(--border-color);
 }
+
+/* --- Zoom view --- */
 
 .zoom-view {
   padding: 16px;
@@ -61,6 +66,8 @@
   padding: 0;
 }
 
+/* --- Paragraph list --- */
+
 .paragraph-list, .view {
 	background: none;
 }
@@ -82,7 +89,76 @@
     font-family: monospace;
 }
 
-.doc-title, .header {
+/* --- Paragraph styling by OAR_OCR layout kind --- */
+
+/* Titles */
+.ocr-doc-title {
     font-weight: bold;
-    font-size: 1.4em;
+    font-size: 1.6em;
+}
+
+/* Subheadings */
+.ocr-paragraph-title, .ocr-figure-title, .ocr-table-title, .ocr-chart-title, .ocr-figure-table-chart-title {
+    font-weight: bold;
+    font-size: 1.15em;
+}
+
+/* Prose that isn't the main body text */
+.ocr-abstract, .ocr-aside-text {
+    font-style: italic;
+    opacity: 0.85;
+}
+
+/* Running page chrome */
+.ocr-header, .ocr-footer, .ocr-footnote, .ocr-reference, .ocr-reference-content {
+    font-size: 0.85em;
+    opacity: 0.6;
+}
+
+/* Non-text media regions */
+.ocr-image, .ocr-header-image, .ocr-footer-image {
+    font-style: italic;
+    opacity: 0.5;
+}
+
+/* Structured/tabular content */
+.ocr-table, .ocr-chart {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+/* Math and code-like content */
+.ocr-formula, .ocr-algorithm {
+    font-family: monospace;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 4px 8px;
+}
+
+/* Small standalone numerals/labels */
+.ocr-number, .ocr-formula-number {
+    font-family: monospace;
+    font-size: 0.85em;
+    opacity: 0.6;
+}
+
+/* Stamps/seals */
+.ocr-seal {
+    font-style: italic;
+    border: 1px dotted var(--accent-color);
+    border-radius: 6px;
+    padding: 2px 6px;
+}
+
+/* List items */
+.ocr-list {
+    padding-left: 1.5em;
+}
+
+/* Catch-alls */
+.ocr-region, .ocr-other {
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    padding: 4px 8px;
 }

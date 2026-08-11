@@ -63,6 +63,19 @@ mod imp {
 
         fn class_init(klass: &mut Self::Class) {
             klass.bind_template();
+
+            klass.install_action("window.open", None, |window, _, _| {
+                window.open_dialog();
+            });
+
+            klass.install_action("window.close-tab", None, |window, _, _| {
+                window.close_current_tab();
+            });
+
+            klass.add_binding(gdk::Key::w, gdk::ModifierType::CONTROL_MASK, |window| {
+                window.close_current_tab();
+                glib::Propagation::Stop
+            });
         }
         fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
             obj.init_template();
@@ -73,7 +86,6 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             let obj = self.obj();
-            obj.setup_actions();
             obj.setup_tab_view();
             obj.setup_copy_button();
             obj.setup_back_button();
@@ -387,11 +399,18 @@ impl MojitoriWindow {
             .build()
     }
 
-    fn setup_actions(&self) {
-        let open_action = gio::ActionEntry::builder("open")
-            .activate(|window: &Self, _, _| window.open_dialog())
-            .build();
-        self.add_action_entries([open_action]);
+    /// Closes whichever tab is currently selected or the window if there are no tabs.
+    fn close_current_tab(&self) {
+        let tab_view = &self.imp().tab_view;
+
+        if tab_view.n_pages() == 0 {
+            self.close();
+            return;
+        }
+
+        if let Some(page) = tab_view.selected_page() {
+            tab_view.close_page(&page);
+        }
     }
 
     fn setup_tab_view(&self) {
@@ -401,6 +420,8 @@ impl MojitoriWindow {
             .connect_notify_local(Some("n-pages"), move |tab_view, _| {
                 if tab_view.n_pages() == 0 {
                     window.show_empty_state();
+                } else {
+                    window.imp().window_stack.set_visible_child_name("browser");
                 }
                 window.sync_title();
                 window.update_page_actions();
@@ -412,6 +433,15 @@ impl MojitoriWindow {
             .connect_notify_local(Some("selected-page"), move |_, _| {
                 window.update_page_actions();
             });
+
+        let window = self.clone();
+        self.imp().tab_view.connect_create_window(move |_| {
+            let app = window.application()?;
+            let app = app.downcast::<crate::application::MojitoriApplication>().ok()?;
+            let new_window = app.new_window();
+            new_window.present();
+            Some(new_window.imp().tab_view.get())
+        });
     }
 
     fn sync_title(&self) {
@@ -543,8 +573,6 @@ impl MojitoriWindow {
         self.imp().tab_view.set_selected_page(&tab_page);
 
         self.sync_title();
-
-        self.imp().window_stack.set_visible_child_name("browser");
 
         let weak_page = page.downgrade();
         let (sender, receiver) =

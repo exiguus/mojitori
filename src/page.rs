@@ -65,34 +65,34 @@ impl ParagraphKind {
     /// CSS class name for this kind, e.g. `"doc-title"`.
     pub fn css_class(self) -> &'static str {
         match self {
-            ParagraphKind::DocTitle => "doc-title",
-            ParagraphKind::ParagraphTitle => "paragraph-title",
-            ParagraphKind::Text => "text",
-            ParagraphKind::Content => "content",
-            ParagraphKind::Abstract => "abstract",
-            ParagraphKind::Image => "image",
-            ParagraphKind::Table => "table",
-            ParagraphKind::Chart => "chart",
-            ParagraphKind::Formula => "formula",
-            ParagraphKind::FigureTitle => "figure-title",
-            ParagraphKind::TableTitle => "table-title",
-            ParagraphKind::ChartTitle => "chart-title",
-            ParagraphKind::FigureTableChartTitle => "figure-table-chart-title",
-            ParagraphKind::Header => "header",
-            ParagraphKind::HeaderImage => "header-image",
-            ParagraphKind::Footer => "footer",
-            ParagraphKind::FooterImage => "footer-image",
-            ParagraphKind::Footnote => "footnote",
-            ParagraphKind::Seal => "seal",
-            ParagraphKind::Number => "number",
-            ParagraphKind::Reference => "reference",
-            ParagraphKind::ReferenceContent => "reference-content",
-            ParagraphKind::Algorithm => "algorithm",
-            ParagraphKind::FormulaNumber => "formula-number",
-            ParagraphKind::AsideText => "aside-text",
-            ParagraphKind::List => "list",
-            ParagraphKind::Region => "region",
-            ParagraphKind::Other => "other",
+            ParagraphKind::DocTitle => "ocr-doc-title",
+            ParagraphKind::ParagraphTitle => "ocr-paragraph-title",
+            ParagraphKind::Text => "ocr-text",
+            ParagraphKind::Content => "ocr-content",
+            ParagraphKind::Abstract => "ocr-abstract",
+            ParagraphKind::Image => "ocr-image",
+            ParagraphKind::Table => "ocr-table",
+            ParagraphKind::Chart => "ocr-chart",
+            ParagraphKind::Formula => "ocr-formula",
+            ParagraphKind::FigureTitle => "ocr-figure-title",
+            ParagraphKind::TableTitle => "ocr-table-title",
+            ParagraphKind::ChartTitle => "ocr-chart-title",
+            ParagraphKind::FigureTableChartTitle => "ocr-figure-table-chart-title",
+            ParagraphKind::Header => "ocr-header",
+            ParagraphKind::HeaderImage => "ocr-header-image",
+            ParagraphKind::Footer => "ocr-footer",
+            ParagraphKind::FooterImage => "ocr-footer-image",
+            ParagraphKind::Footnote => "ocr-footnote",
+            ParagraphKind::Seal => "ocr-seal",
+            ParagraphKind::Number => "ocr-number",
+            ParagraphKind::Reference => "ocr-reference",
+            ParagraphKind::ReferenceContent => "ocr-reference-content",
+            ParagraphKind::Algorithm => "ocr-algorithm",
+            ParagraphKind::FormulaNumber => "ocr-formula-number",
+            ParagraphKind::AsideText => "ocr-aside-text",
+            ParagraphKind::List => "ocr-list",
+            ParagraphKind::Region => "ocr-region",
+            ParagraphKind::Other => "ocr-other",
         }
     }
 }
@@ -431,6 +431,18 @@ impl MojitoriPage {
                 .build();
 
             text_view.add_css_class(paragraph.kind.css_class());
+
+            #[cfg(debug_assertions)]
+            {
+                let preview: String = paragraph.text.chars().take(40).collect();
+                let (x, y, w, h) = paragraph.rect;
+                println!(
+                    "[CSS] paragraph {index}: kind={:?} class=\"{}\" rect=({x:.0}, {y:.0}, {w:.0}, {h:.0}) text={preview:?}{}",
+                    paragraph.kind,
+                    paragraph.kind.css_class(),
+                    if paragraph.text.chars().count() > 40 { "…" } else { "" }
+                );
+            }
 
             list_box.append(&text_view);
             if let Some(row) = list_box.row_at_index(index as i32) {

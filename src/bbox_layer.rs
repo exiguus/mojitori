@@ -80,7 +80,7 @@ mod imp {
                 )
             };
 
-            // Pull the live system accent color instead of hardcoding blue.
+            // Pull the live system accent color.
             let accent = adw::StyleManager::default().accent_color_rgba();
 
             let mut color = accent;

@@ -43,6 +43,9 @@ mod imp {
             self.parent_constructed();
             let obj = self.obj();
             obj.setup_gactions();
+            obj.set_accels_for_action("window.close-tab", &["<control>w"]);
+            obj.set_accels_for_action("window.open", &["<control>o"]);
+            obj.set_accels_for_action("app.new-window", &["<control>n"]);
             obj.set_accels_for_action("app.quit", &["<control>q"]);
         }
     }
@@ -89,6 +92,10 @@ impl MojitoriApplication {
             .unwrap_or_else(|| MojitoriWindow::new(self))
     }
 
+    pub fn new_window(&self) -> MojitoriWindow {
+        MojitoriWindow::new(self)
+    }
+
     fn setup_gactions(&self) {
         let quit_action = gio::ActionEntry::builder("quit")
             .activate(move |app: &Self, _, _| app.quit())
@@ -96,7 +103,12 @@ impl MojitoriApplication {
         let about_action = gio::ActionEntry::builder("about")
             .activate(move |app: &Self, _, _| app.show_about())
             .build();
-        self.add_action_entries([quit_action, about_action]);
+        let new_window_action = gio::ActionEntry::builder("new-window")
+            .activate(move |app: &Self, _, _| {
+                app.new_window().present();
+            })
+            .build();
+        self.add_action_entries([quit_action, about_action, new_window_action]);
     }
 
     fn show_about(&self) {
