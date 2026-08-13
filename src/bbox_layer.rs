@@ -1,6 +1,6 @@
 /* bbox_layer.rs
  *
- * Copyright 2026 Haydn Trowell
+ * SPDX-FileCopyrightText: 2026 Haydn Trowell
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 

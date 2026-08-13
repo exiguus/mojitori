@@ -15,9 +15,6 @@
     ],
     "build-options" : {
         "append-path" : "/usr/lib/sdk/rust-stable/bin",
-        "build-args" : [
-            "--share=network"
-        ],
         "env" : {
             "RUST_BACKTRACE" : "1",
             "RUST_LOG" : "mojitori=debug"
@@ -36,102 +33,95 @@
     ],
     "modules" : [
         {
-            "name": "onnxruntime-openvino",
-            "buildsystem": "simple",
-            "sources": [
+            "name" : "onnxruntime-openvino",
+            "buildsystem" : "simple",
+            "sources" : [
                 {
-                    "type": "file",
-                    "url": "https://files.pythonhosted.org/packages/50/cf/17ba72de2df0fcba349937d2788f154397bbc2d1a2d67772a97e26f6bc5f/onnxruntime_openvino-1.24.1-cp312-cp312-manylinux_2_28_x86_64.whl",
-                    "sha256": "d617fac2f59a6ab5ea59a788c3e1592240a129642519aaeaa774761dfe35150e"
+                    "type" : "file",
+                    "url" : "https://files.pythonhosted.org/packages/50/cf/17ba72de2df0fcba349937d2788f154397bbc2d1a2d67772a97e26f6bc5f/onnxruntime_openvino-1.24.1-cp312-cp312-manylinux_2_28_x86_64.whl",
+                    "sha256" : "d617fac2f59a6ab5ea59a788c3e1592240a129642519aaeaa774761dfe35150e"
                 }
             ],
-            "build-commands": [
+            "build-commands" : [
                 "unzip onnxruntime_openvino-1.24.1-cp312-cp312-manylinux_2_28_x86_64.whl -d ov_wheel",
                 "install -Dm755 -t /app/lib ov_wheel/onnxruntime/capi/*.so*",
                 "ln -sf libonnxruntime.so.1.24.1 /app/lib/libonnxruntime.so"
             ]
         },
-	{
-	    "name": "models",
-	    "buildsystem": "simple",
-	    "sources": [
-		{
-		    "type": "file",
-		    "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det_onnx/resolve/main/inference.onnx",
-		    "sha256": "eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1",
-		    "dest": "det"
-		},
-		{
-		    "type": "file",
-		    "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det_onnx/resolve/main/inference.yml",
-		    "sha256": "7298d5ead546584af2504d03355f881ac7a7bc0eb1e282d3e159277c1d0af871",
-		    "dest": "det"
-		},
-		{
-		    "type": "file",
-		    "url": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec_onnx/resolve/main/inference.onnx",
-		    "sha256": "9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba",
-		    "dest": "rec"
-		},
-		{
-		    "type": "file",
-		    "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/ppocr/utils/dict/ppocrv6_dict.txt",
-		    "sha256": "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d",
-		    "dest": "rec"
-		},
-		{
-		    "type": "file",
-		    "url": "https://huggingface.co/marsena/paddleocr-onnx-models/resolve/main/PP-LCNet_x1_0_doc_ori_infer.onnx",
-		    "sha256": "5dcaf4e3359c35af086f64445ceefab0b4461ad5de752ca89e1d2a0fbefd37f5",
-		    "dest": "doc_ori"
-		},
-		{
-		    "type": "file",
-		    "url": "https://huggingface.co/marsena/paddleocr-onnx-models/resolve/main/PP-LCNet_x1_0_textline_ori_infer.onnx",
-		    "sha256": "de969b5e7f190eed156e48cd0cc7ff3a802cf38d49e35bdd3e4dc5ebb71f11c6",
-		    "dest": "textline_ori"
-		},
-		{
-		    "type": "file",
-		    "url": "https://github.com/GreatV/oar-ocr/releases/download/v0.6.0/pp-doclayoutv3.onnx",
-		    "sha256": "1a7ec3812d239ad14debb87e38273012558fea27ac10b44b61260e3a88358e39",
-		    "dest": "layout"
-		},
-		{
-		    "type": "file",
-		    "url": "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/uvdoc.onnx",
-		    "sha256": "1092557894d49644e7858b293df6cb9c873d53e51319b91a8614ca9c71686dc0",
-		    "dest": "uvdoc"
-		},
-		{
-		    "type": "file",
-		    "url": "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/pp-lcnet_x1_0_table_cls.onnx",
-		    "sha256": "61ed75151cadba903ec5182f1ffc59e961e52de501c61c5ffeb466346fc65040",
-		    "dest": "table"
-		},
-		{
-		    "type": "file",
-		    "url": "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/slanet.onnx",
-		    "sha256": "ebb506f2af6ba26502bb857b6f82a06af12c5231a1c52146a473b2c90205df3b",
-		    "dest": "table"
-		},
-		{
-		    "type": "file",
-		    "url": "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/table_structure_dict_ch.txt",
-		    "sha256": "68d344a84b726e043f390122240ff2b2ced2949b2a80ce9b61ae955054d190ef",
-		    "dest": "table"
-		}
-	    ],
-	    "build-commands": [
-		"install -Dm644 -t /app/share/net.trowell.mojitori/models/det det/*",
-		"install -Dm644 -t /app/share/net.trowell.mojitori/models/rec rec/*",
-		"install -Dm644 -t /app/share/net.trowell.mojitori/models/doc_ori doc_ori/*",
-		"install -Dm644 -t /app/share/net.trowell.mojitori/models/textline_ori textline_ori/*",
-		"install -Dm644 -t /app/share/net.trowell.mojitori/models/layout layout/*",
-		"install -Dm644 -t /app/share/net.trowell.mojitori/models/table table/*",
-		"install -Dm644 -t /app/share/net.trowell.mojitori/models/uvdoc uvdoc/*"
-	    ]
-	},
+        {
+            "name" : "models",
+            "buildsystem" : "simple",
+            "sources" : [
+                {
+                    "type" : "file",
+                    "url" : "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det_onnx/resolve/main/inference.onnx",
+                    "sha256" : "eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1",
+                    "dest" : "det"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det_onnx/resolve/main/inference.yml",
+                    "sha256" : "7298d5ead546584af2504d03355f881ac7a7bc0eb1e282d3e159277c1d0af871",
+                    "dest" : "det"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec_onnx/resolve/main/inference.onnx",
+                    "sha256" : "9c09abf0957f7968c7586464b7397b84ad2387a0497a351af40e9acc71b673ba",
+                    "dest" : "rec"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/ppocr/utils/dict/ppocrv6_dict.txt",
+                    "sha256" : "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d",
+                    "dest" : "rec"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://huggingface.co/marsena/paddleocr-onnx-models/resolve/main/PP-LCNet_x1_0_doc_ori_infer.onnx",
+                    "sha256" : "5dcaf4e3359c35af086f64445ceefab0b4461ad5de752ca89e1d2a0fbefd37f5",
+                    "dest" : "doc_ori"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://huggingface.co/marsena/paddleocr-onnx-models/resolve/main/PP-LCNet_x1_0_textline_ori_infer.onnx",
+                    "sha256" : "de969b5e7f190eed156e48cd0cc7ff3a802cf38d49e35bdd3e4dc5ebb71f11c6",
+                    "dest" : "textline_ori"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://github.com/GreatV/oar-ocr/releases/download/v0.6.0/pp-doclayoutv3.onnx",
+                    "sha256" : "1a7ec3812d239ad14debb87e38273012558fea27ac10b44b61260e3a88358e39",
+                    "dest" : "layout"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/pp-lcnet_x1_0_table_cls.onnx",
+                    "sha256" : "61ed75151cadba903ec5182f1ffc59e961e52de501c61c5ffeb466346fc65040",
+                    "dest" : "table"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/slanet.onnx",
+                    "sha256" : "ebb506f2af6ba26502bb857b6f82a06af12c5231a1c52146a473b2c90205df3b",
+                    "dest" : "table"
+                },
+                {
+                    "type" : "file",
+                    "url" : "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/table_structure_dict_ch.txt",
+                    "sha256" : "68d344a84b726e043f390122240ff2b2ced2949b2a80ce9b61ae955054d190ef",
+                    "dest" : "table"
+                }
+            ],
+            "build-commands" : [
+                "install -Dm644 -t /app/share/net.trowell.mojitori/models/det det/*",
+                "install -Dm644 -t /app/share/net.trowell.mojitori/models/rec rec/*",
+                "install -Dm644 -t /app/share/net.trowell.mojitori/models/doc_ori doc_ori/*",
+                "install -Dm644 -t /app/share/net.trowell.mojitori/models/textline_ori textline_ori/*",
+                "install -Dm644 -t /app/share/net.trowell.mojitori/models/layout layout/*",
+                "install -Dm644 -t /app/share/net.trowell.mojitori/models/table table/*"
+            ]
+        },
         {
             "name" : "mojitori",
             "builddir" : true,
@@ -141,6 +131,9 @@
                     "type" : "git",
                     "url" : "file:///var/home/haydn/Projects"
                 }
+            ],
+            "config-opts" : [
+                "--libdir=lib"
             ]
         }
     ]

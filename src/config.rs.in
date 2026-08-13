@@ -1,3 +1,9 @@
+/* config.rs
+ *
+ * SPDX-FileCopyrightText: 2026 Haydn Trowell
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 pub static VERSION: &str = @VERSION@;
 pub static GETTEXT_PACKAGE: &str = @GETTEXT_PACKAGE@;
 pub static LOCALEDIR: &str = @LOCALEDIR@;

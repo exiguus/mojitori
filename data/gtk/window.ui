@@ -12,7 +12,7 @@
       <object class="AdwToastOverlay" id="toast_overlay">
         <property name="child">
           <object class="GtkStack" id="window_stack">
-            <property name="transition-type">crossfade</property>
+            <property name="transition-type">slide-left-right</property>
             <child>
               <object class="GtkStackPage">
                 <property name="name">empty</property>
@@ -84,19 +84,6 @@
                               </object>
                             </child>
                             <child type="start">
-                              <object class="GtkBox" id="save_button_start_box">
-                                <property name="visible">False</property>
-                                <child>
-                                  <object class="GtkButton" id="save_button_start">
-                                    <property name="visible">False</property>
-                                    <property name="sensitive">False</property><!--TODO: Remove this line once we've wired it up to add save functionality! -->
-                                    <property name="icon-name">document-save-symbolic</property>
-                                    <property name="tooltip-text" translatable="yes">Save Text [WIP]</property>
-                                  </object>
-                                </child>
-                              </object>
-                            </child>
-                            <child type="start">
                               <object class="GtkBox" id="copy_button_start_box">
                                 <property name="visible">False</property>
                                 <child>
@@ -104,6 +91,20 @@
                                     <property name="visible">False</property>
                                     <property name="icon-name">edit-copy-symbolic</property>
                                     <property name="tooltip-text" translatable="yes">Copy Text</property>
+                                    <property name="action-name">window.copy</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child type="start">
+                              <object class="GtkBox" id="save_button_start_box">
+                                <property name="visible">False</property>
+                                <child>
+                                  <object class="GtkButton" id="save_button_start">
+                                    <property name="visible">False</property>
+                                    <property name="icon-name">document-save-symbolic</property>
+                                    <property name="tooltip-text" translatable="yes">Save Text</property>
+                                    <property name="action-name">window.save</property>
                                   </object>
                                 </child>
                               </object>
@@ -129,14 +130,14 @@
                                 <child>
                                   <object class="GtkButton" id="save_button">
                                     <property name="visible">False</property>
-                                    <property name="sensitive">False</property><!--TODO: Remove this line once we've wired it up to add save functionality! -->
                                     <child>
                                       <object class="AdwButtonContent" id="save_button_content">
                                         <property name="label" translatable="yes">Save</property>
                                         <property name="icon-name">document-save-symbolic</property>
                                       </object>
                                     </child>
-                                    <property name="tooltip-text" translatable="yes">Save Text [WIP]</property>
+                                    <property name="tooltip-text" translatable="yes">Save Text</property>
+                                    <property name="action-name">window.save</property>
                                   </object>
                                 </child>
                               </object>
@@ -153,6 +154,7 @@
                                       </object>
                                     </child>
                                     <property name="tooltip-text" translatable="yes">Copy Text</property>
+                                    <property name="action-name">window.copy</property>
                                   </object>
                                 </child>
                               </object>

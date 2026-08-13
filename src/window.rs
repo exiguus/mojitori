@@ -1,20 +1,6 @@
 /* window.rs
  *
- * Copyright 2026 Haydn Trowell
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
+ * SPDX-FileCopyrightText: 2026 Haydn Trowell
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -70,13 +56,20 @@ mod imp {
                 window.open_dialog();
             });
 
-            klass.install_action("window.close-tab", None, |window, _, _| {
-                window.close_current_tab();
+            klass.install_action("window.copy", None, |window, _, _| {
+                if let Some(page) = window.current_page() {
+                    // TODO: Add error handling in case page.copy_text() fails.
+                    page.copy_text();
+                    window.show_toast("Copied to clipboard");
+                }
             });
 
-            klass.add_binding(gdk::Key::w, gdk::ModifierType::CONTROL_MASK, |window| {
+            klass.install_action("window.save", None, |window, _, _| {
+                window.save_dialog();
+            });
+
+            klass.install_action("window.close-tab", None, |window, _, _| {
                 window.close_current_tab();
-                glib::Propagation::Stop
             });
         }
         fn instance_init(obj: &glib::subclass::InitializingObject<Self>) {
@@ -89,7 +82,6 @@ mod imp {
             self.parent_constructed();
             let obj = self.obj();
             obj.setup_tab_view();
-            obj.setup_copy_button();
             obj.setup_drop_target();
             obj.update_page_actions();
         }
@@ -130,34 +122,32 @@ fn get_structure() -> Result<Arc<OARStructure>, String> {
             let dict = models.join("rec/ppocrv6_dict.txt");
             let doc_ori = models.join("doc_ori/PP-LCNet_x1_0_doc_ori_infer.onnx");
             let textline_ori = models.join("textline_ori/PP-LCNet_x1_0_textline_ori_infer.onnx");
-            // TODO: Consider dropping UVDOC, see below.
-            //let uvdoc = models.join("uvdoc/uvdoc.onnx");
+            // NOTE: I've dropped the UVDOC model. It tended to make images rather blurry, which affected OCR quality.
             let table_cls = models.join("table/pp-lcnet_x1_0_table_cls.onnx");
             let table_structure = models.join("table/slanet.onnx");
             let table_structure_dict = models.join("table/table_structure_dict_ch.txt");
 
-            // Try the Intel NPU via OpenVINO first. ONNX Runtime falls back
-            // to GPU for anything the NPU plugin can't run, and falls back
-            // to CPU entirely if the EP can't initialize at all.
             let ort_config = OrtSessionConfig::new()
                 .with_execution_providers(vec![
+                    // Try an Intel NPU via OpenVINO first.
                     OrtExecutionProvider::OpenVINO {
                         device_type: Some("NPU".to_string()),
                         num_threads: None,
                     },
+                    // Try an Intel GPU via OpenVINO second.
                     OrtExecutionProvider::OpenVINO {
                         device_type: Some("GPU".to_string()),
                         num_threads: None,
                     },
-                    // TODO: Should we also add support for other hardware, like AMD, CUDA, the ARM NPU options, etc.?
+                    // Try a generic GPU via WebGPU third.
+                    // TODO: Add WebGPU so we get hardware acceleration on a wider range of devices!
+                    // Fall back to CPU.
                     OrtExecutionProvider::CPU,
                 ])
                 .with_log_severity_level(if cfg!(debug_assertions) { 0 } else { 3 });
 
             OARStructureBuilder::new(layout)
                 .with_document_orientation(doc_ori)
-                // FIXME: UVDOC seems to make the image rather blurry, which affects OCR quality. Is that fixable or should we drop UVDOC?
-                //.with_document_rectification(uvdoc)
                 .with_text_line_orientation(textline_ori)
                 .with_table_classification(table_cls)
                 .with_table_structure_recognition(&table_structure, "wired")
@@ -461,22 +451,77 @@ impl MojitoriWindow {
             .and_then(|tab_page| tab_page.child().downcast::<MojitoriPage>().ok())
     }
 
-    fn setup_copy_button(&self) {
-        let window = self.clone();
-        self.imp().copy_button.connect_clicked(move |_| {
-            if let Some(page) = window.current_page() {
-                page.copy_text();
-                window.show_toast("Copied to clipboard");
-            }
-        });
+    /// Currently selected tab's `AdwTabPage` (distinct from `current_page()`
+    /// which returns the `MojitoriPage` widget the tab wraps).
+    fn current_tab_page(&self) -> Option<adw::TabPage> {
+        self.imp().tab_view.selected_page()
+    }
+
+    /// Opens a save dialog for the current page's Markdown export.
+    fn save_dialog(&self) {
+        let Some(page) = self.current_page() else {
+            return;
+        };
+
+        let markdown_filter = gtk::FileFilter::new();
+        markdown_filter.add_suffix("md");
+        markdown_filter.set_name(Some("Markdown"));
+
+        let filters = gio::ListStore::new::<gtk::FileFilter>();
+        filters.append(&markdown_filter);
+
+        let dialog = gtk::FileDialog::builder()
+            .title("Save")
+            .initial_name(self.suggested_markdown_filename())
+            .filters(&filters)
+            .default_filter(&markdown_filter)
+            .build();
 
         let window = self.clone();
-        self.imp().copy_button_start.connect_clicked(move |_| {
-            if let Some(page) = window.current_page() {
-                page.copy_text();
-                window.show_toast("Copied to clipboard");
-            }
+        dialog.save(Some(self), gio::Cancellable::NONE, move |result| {
+            let Ok(file) = result else {
+                // Cancelled or an error
+                return;
+            };
+            window.write_markdown(&file, &page);
         });
+    }
+
+    /// Derives a `<tab-title>.md` suggestion for the save dialog.
+    fn suggested_markdown_filename(&self) -> String {
+        let title = self
+            .current_tab_page()
+            .map(|tab_page| tab_page.title().to_string())
+            .unwrap_or_else(|| gettext("Untitled"));
+
+        let stem = std::path::Path::new(&title)
+            .file_stem()
+            .map(|stem| stem.to_string_lossy().into_owned())
+            .filter(|stem| !stem.is_empty())
+            .unwrap_or(title);
+
+        format!("{stem}.md")
+    }
+
+    /// Writes `page`'s current Markdown export to `file`.
+    fn write_markdown(&self, file: &gio::File, page: &MojitoriPage) {
+        let markdown = page.export_markdown();
+
+        let window = self.clone();
+        file.replace_contents_async(
+            markdown.into_bytes(),
+            None,
+            false,
+            gio::FileCreateFlags::REPLACE_DESTINATION,
+            gio::Cancellable::NONE,
+            move |result| {
+                if result.is_err() {
+                    window.show_toast("Could not save file");
+                } else {
+                    window.show_toast("Saved");
+                }
+            },
+        );
     }
 
     fn update_page_actions(&self) {

@@ -1,20 +1,6 @@
 /* page.rs
  *
- * Copyright 2026 Haydn Trowell
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
+ * SPDX-FileCopyrightText: 2026 Haydn Trowell
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -95,6 +81,22 @@ impl ParagraphKind {
             ParagraphKind::Other => "ocr-other",
         }
     }
+
+    /// Whether this kind holds free-form prose the user can correct, versus
+    /// rendered/structured content (tables, formulas, figures) that a plain
+    /// multi-line text editor would just corrupt.
+    pub fn is_editable(self) -> bool {
+        !matches!(
+            self,
+            ParagraphKind::Table
+                | ParagraphKind::Chart
+                | ParagraphKind::Formula
+                | ParagraphKind::Image
+                | ParagraphKind::HeaderImage
+                | ParagraphKind::FooterImage
+                | ParagraphKind::Seal
+        )
+    }
 }
 
 /// A single OCR'd paragraph, ready to display.
@@ -148,7 +150,7 @@ mod imp {
         pub bbox_layer: OnceCell<MojitoriBoundingBoxLayer>,
         #[template_child]
         pub paragraph_list: TemplateChild<gtk::ListBox>,
-        pub text_views: RefCell<Vec<gtk::TextView>>,
+        pub text_views: RefCell<Vec<(ParagraphKind, gtk::TextView)>>,
         pub focused_paragraph: Cell<Option<usize>>,
     }
 
@@ -427,21 +429,34 @@ impl MojitoriPage {
 
         for (index, paragraph) in paragraphs.iter().enumerate() {
             let buffer = gtk::TextBuffer::builder().text(&paragraph.text).build();
+            let editable = paragraph.kind.is_editable();
             let text_view = gtk::TextView::builder()
                 .buffer(&buffer)
-                .editable(false)
-                .cursor_visible(false)
+                .editable(editable)
+                .cursor_visible(editable)
                 .wrap_mode(gtk::WrapMode::WordChar)
                 .build();
 
             text_view.add_css_class(paragraph.kind.css_class());
+
+            #[cfg(debug_assertions)]
+            {
+                let preview: String = paragraph.text.chars().take(40).collect();
+                let (x, y, w, h) = paragraph.rect;
+                println!(
+                    "[CSS] paragraph {index}: kind={:?} class=\"{}\" rect=({x:.0}, {y:.0}, {w:.0}, {h:.0}) text={preview:?}{}",
+                    paragraph.kind,
+                    paragraph.kind.css_class(),
+                    if paragraph.text.chars().count() > 40 { "…" } else { "" }
+                );
+            }
 
             list_box.append(&text_view);
             if let Some(row) = list_box.row_at_index(index as i32) {
                 row.add_css_class("paragraph-row");
             }
 
-            text_views.push(text_view);
+            text_views.push((paragraph.kind, text_view));
         }
 
         imp.text_views.replace(text_views);
@@ -522,20 +537,29 @@ impl MojitoriPage {
         }
     }
 
-    pub fn copy_text(&self) {
-        let text = self
-            .imp()
+    /// Snapshot of each paragraph's current (possibly user-edited) text,
+    /// paired with its layout kind for copy and export.
+    fn paragraph_data(&self) -> Vec<(ParagraphKind, String)> {
+        self.imp()
             .text_views
             .borrow()
             .iter()
-            .map(|text_view| {
+            .map(|(kind, text_view)| {
                 let buffer = text_view.buffer();
                 let (start, end) = buffer.bounds();
-                buffer.text(&start, &end, false).to_string()
+                (*kind, buffer.text(&start, &end, false).to_string())
             })
-            .collect::<Vec<_>>()
-            .join("\n\n");
+            .collect()
+    }
+
+    pub fn copy_text(&self) {
+        let text = crate::markdown::paragraphs_to_markdown(&self.paragraph_data());
         self.clipboard().set_text(&text);
+    }
+
+    /// Renders the page's current (corrected) content as Markdown.
+    pub fn export_markdown(&self) -> String {
+        crate::markdown::paragraphs_to_markdown(&self.paragraph_data())
     }
 
     /// Whether OCR has finished (successfully or not) for this page.

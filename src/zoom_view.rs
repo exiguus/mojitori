@@ -1,25 +1,11 @@
 /* zoom_view.rs
  *
- * Copyright 2026 Haydn Trowell
+ * SPDX-FileCopyrightText: 2026 Haydn Trowell
+ * SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Zoom/pan behavior in this file is ported from Gradia's GradiaZoomController
  * (gradia/overlay/zoom_controller.py), Copyright (C) 2025 tfuxu, Alexander
  * Vanhee, also licensed GPL-3.0-or-later: https://github.com/tfuxu/Gradia
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 use gtk::{gdk, glib, graphene, prelude::*, subclass::prelude::*};
