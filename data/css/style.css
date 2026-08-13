@@ -85,10 +85,6 @@
     background-color: alpha(var(--accent-color), 0.08);
 }
 
-.paragraph-mono {
-    font-family: monospace;
-}
-
 /* --- Paragraph styling by OAR_OCR layout kind --- */
 
 /* Titles */

@@ -122,7 +122,9 @@ mod imp {
         #[template_child]
         pub stack: TemplateChild<gtk::Stack>,
         #[template_child]
-        pub page_split_view: TemplateChild<adw::NavigationSplitView>,
+        pub page_layout_view: TemplateChild<adw::MultiLayoutView>,
+        #[template_child]
+        pub text_sheet: TemplateChild<adw::BottomSheet>,
         #[template_child]
         pub zoom_view: TemplateChild<MojitoriZoomView>,
         #[template_child]
@@ -304,7 +306,8 @@ mod imp {
                 .get()
                 .expect("bbox_layer not yet set")
                 .clone();
-            let page_split_view = self.page_split_view.get();
+            let page_layout_view = self.page_layout_view.get();
+            let text_sheet = self.text_sheet.get();
             let obj = self.obj().clone();
             click_gesture.connect_released(move |_, _, x, y| {
                 const CLICK_DRAG_THRESHOLD: f64 = 6.0;
@@ -321,10 +324,11 @@ mod imp {
                     .and_then(|(image_x, image_y)| bbox_layer.hit_test(image_x, image_y));
                 obj.set_focused_paragraph(hit);
 
-                // When collapsed (narrow layout), a box click is also a
-                // navigation action.
-                if hit.is_some() {
-                    page_split_view.set_show_content(true);
+                // In the narrow (bottom sheet) layout, a box click is also
+                // a navigation action. At wide widths, both panes are already
+                // visible side by side, so there's nothing to open.
+                if hit.is_some() && page_layout_view.layout_name().as_deref() == Some("sheet") {
+                    text_sheet.set_open(true);
                 }
             });
             zoom_view.add_controller(click_gesture);
@@ -432,18 +436,6 @@ impl MojitoriPage {
 
             text_view.add_css_class(paragraph.kind.css_class());
 
-            #[cfg(debug_assertions)]
-            {
-                let preview: String = paragraph.text.chars().take(40).collect();
-                let (x, y, w, h) = paragraph.rect;
-                println!(
-                    "[CSS] paragraph {index}: kind={:?} class=\"{}\" rect=({x:.0}, {y:.0}, {w:.0}, {h:.0}) text={preview:?}{}",
-                    paragraph.kind,
-                    paragraph.kind.css_class(),
-                    if paragraph.text.chars().count() > 40 { "…" } else { "" }
-                );
-            }
-
             list_box.append(&text_view);
             if let Some(row) = list_box.row_at_index(index as i32) {
                 row.add_css_class("paragraph-row");
@@ -455,30 +447,11 @@ impl MojitoriPage {
         imp.text_views.replace(text_views);
         imp.focused_paragraph.set(None);
 
-        // GtkTextView doesn't compute line heights when the buffer text is
-        // set - it validates them lazily via a background idle job (see
-        // incremental_validate_callback in GTK's own gtktextview.c),
-        // since a buffer could in principle be huge and laying the whole
-        // thing out up front would be wasteful. Until that job runs, our
-        // very first measurement of each row is only an estimate - in
-        // practice almost always assuming a narrower width than it'll
-        // actually get, wrapping into far more (and shorter) lines than
-        // it should, hence the "way too tall" - and once validation does
-        // finish, nothing tells the row to re-measure itself; the stale
-        // estimate just sits there until some unrelated layout pass
-        // (scrolling, resizing) forces a fresh one.
-        //
-        // A plain idle callback isn't a reliable fix for this: GLib gives
-        // no ordering guarantee between it and GTK's own idle-driven
-        // validation, so it can just as easily run first and get stale
-        // measurements anyway. A frame-clock tick callback is the actual
-        // right tool - it runs during a frame's update phase, *before*
-        // that frame's layout pass, so calling queue_resize() from it
-        // gets picked up by that same frame's layout before anything is
-        // painted (no flicker), by which point GTK's validation has had a
-        // full frame to catch up. Repeating it for a few frames covers
-        // paragraph batches where validation needs more than one frame to
-        // fully settle.
+        // Nudge the UI to ensure text boxes are the right height. Repeating
+        // it for a few frames covers paragraph batches where validation needs
+        // more than one frame to fully settle.
+        // TODO: This still sometimes lets incorrect paragraph height through.
+        // We may need to rethink this approach.
         let remaining_nudges = Cell::new(3);
         list_box.add_tick_callback(move |list_box, _frame_clock| {
             list_box.queue_resize();
@@ -576,34 +549,5 @@ impl MojitoriPage {
         self.imp()
             .stack
             .connect_notify_local(Some("visible-child-name"), move |_, _| callback(&page));
-    }
-
-    /// Whether the image|text split is currently collapsed and showing
-    /// the text pane on its own.
-    pub fn showing_back_button(&self) -> bool {
-        let split_view = &self.imp().page_split_view;
-        split_view.is_collapsed() && split_view.shows_content()
-    }
-
-    /// Returns from the text pane to the image pane.
-    pub fn navigate_back(&self) {
-        self.imp().page_split_view.set_show_content(false);
-    }
-
-    /// Notifies `callback` any time `showing_back_button()` might have
-    /// changed.
-    pub fn connect_back_state_notify<F: Fn(&Self) + 'static>(&self, callback: F) {
-        let callback = Rc::new(callback);
-
-        let page = self.clone();
-        let cb = callback.clone();
-        self.imp()
-            .page_split_view
-            .connect_notify_local(Some("collapsed"), move |_, _| cb(&page));
-
-        let page = self.clone();
-        self.imp()
-            .page_split_view
-            .connect_notify_local(Some("show-content"), move |_, _| callback(&page));
     }
 }

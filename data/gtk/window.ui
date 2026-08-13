@@ -72,22 +72,40 @@
                               </object>
                             </property>
                             <child type="start">
-                              <object class="GtkButton" id="back_button">
-                                <property name="visible">False</property>
-                                <property name="icon-name">go-previous-symbolic</property>
-                                <property name="tooltip-text" translatable="yes">Back</property>
-                              </object>
-                            </child>
-                            <child type="start">
                               <object class="GtkButton" id="open_button">
                                 <child>
-                                  <object class="AdwButtonContent">
+                                  <object class="AdwButtonContent" id="open_button_content">
                                     <property name="label" translatable="yes">Open</property>
                                     <property name="icon-name">document-open-symbolic</property>
                                   </object>
                                 </child>
                                 <property name="tooltip-text" translatable="yes" context="tooltip for opening">Open Files</property>
                                 <property name="action-name">window.open</property>
+                              </object>
+                            </child>
+                            <child type="start">
+                              <object class="GtkBox" id="save_button_start_box">
+                                <property name="visible">False</property>
+                                <child>
+                                  <object class="GtkButton" id="save_button_start">
+                                    <property name="visible">False</property>
+                                    <property name="sensitive">False</property><!--TODO: Remove this line once we've wired it up to add save functionality! -->
+                                    <property name="icon-name">document-save-symbolic</property>
+                                    <property name="tooltip-text" translatable="yes">Save Text [WIP]</property>
+                                  </object>
+                                </child>
+                              </object>
+                            </child>
+                            <child type="start">
+                              <object class="GtkBox" id="copy_button_start_box">
+                                <property name="visible">False</property>
+                                <child>
+                                  <object class="GtkButton" id="copy_button_start">
+                                    <property name="visible">False</property>
+                                    <property name="icon-name">edit-copy-symbolic</property>
+                                    <property name="tooltip-text" translatable="yes">Copy Text</property>
+                                  </object>
+                                </child>
                               </object>
                             </child>
                             <child type="end">
@@ -107,28 +125,36 @@
                               </object>
                             </child>
                             <child type="end">
-                              <object class="GtkButton" id="save_button">
-                                <property name="visible">False</property>
-                                <property name="sensitive">False</property><!--TODO: Remove this line once we've wired it up to add save functionality! -->
+                              <object class="GtkBox" id="save_button_end_box">
                                 <child>
-                                  <object class="AdwButtonContent" id="save_button_content">
-                                    <property name="label" translatable="yes">Save</property>
-                                    <property name="icon-name">document-save-symbolic</property>
+                                  <object class="GtkButton" id="save_button">
+                                    <property name="visible">False</property>
+                                    <property name="sensitive">False</property><!--TODO: Remove this line once we've wired it up to add save functionality! -->
+                                    <child>
+                                      <object class="AdwButtonContent" id="save_button_content">
+                                        <property name="label" translatable="yes">Save</property>
+                                        <property name="icon-name">document-save-symbolic</property>
+                                      </object>
+                                    </child>
+                                    <property name="tooltip-text" translatable="yes">Save Text [WIP]</property>
                                   </object>
                                 </child>
-                                <property name="tooltip-text" translatable="yes">Save Text [WIP]</property>
                               </object>
                             </child>
                             <child type="end">
-                              <object class="GtkButton" id="copy_button">
-                                <property name="visible">False</property>
+                              <object class="GtkBox" id="copy_button_end_box">
                                 <child>
-                                  <object class="AdwButtonContent" id="copy_button_content">
-                                    <property name="label" translatable="yes">Copy</property>
-                                    <property name="icon-name">edit-copy-symbolic</property>
+                                  <object class="GtkButton" id="copy_button">
+                                    <property name="visible">False</property>
+                                    <child>
+                                      <object class="AdwButtonContent" id="copy_button_content">
+                                        <property name="label" translatable="yes">Copy</property>
+                                        <property name="icon-name">edit-copy-symbolic</property>
+                                      </object>
+                                    </child>
+                                    <property name="tooltip-text" translatable="yes">Copy Text</property>
                                   </object>
                                 </child>
-                                <property name="tooltip-text" translatable="yes">Copy Text</property>
                               </object>
                             </child>
                           </object>
@@ -154,10 +180,11 @@
     <child>
       <object class="AdwBreakpoint">
         <condition>max-width: 540sp</condition>
-        <setter object="browser_title" property="visible">False</setter>
-        <setter object="open_button" property="visible">False</setter>
-        <setter object="save_button_content" property="label"></setter>
-        <setter object="copy_button_content" property="label"></setter>
+        <setter object="open_button_content" property="label"></setter>
+        <setter object="save_button_end_box" property="visible">False</setter>
+        <setter object="copy_button_end_box" property="visible">False</setter>
+        <setter object="save_button_start_box" property="visible">True</setter>
+        <setter object="copy_button_start_box" property="visible">True</setter>
         <setter object="tab_bar" property="visible">False</setter>
         <setter object="tab_overview_button" property="visible">True</setter>
       </object>

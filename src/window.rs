@@ -50,9 +50,11 @@ mod imp {
         #[template_child]
         pub save_button: TemplateChild<gtk::Button>,
         #[template_child]
+        pub save_button_start: TemplateChild<gtk::Button>,
+        #[template_child]
         pub copy_button: TemplateChild<gtk::Button>,
         #[template_child]
-        pub back_button: TemplateChild<gtk::Button>,
+        pub copy_button_start: TemplateChild<gtk::Button>,
     }
 
     #[glib::object_subclass]
@@ -88,7 +90,6 @@ mod imp {
             let obj = self.obj();
             obj.setup_tab_view();
             obj.setup_copy_button();
-            obj.setup_back_button();
             obj.setup_drop_target();
             obj.update_page_actions();
         }
@@ -468,13 +469,12 @@ impl MojitoriWindow {
                 window.show_toast("Copied to clipboard");
             }
         });
-    }
 
-    fn setup_back_button(&self) {
         let window = self.clone();
-        self.imp().back_button.connect_clicked(move |_| {
+        self.imp().copy_button_start.connect_clicked(move |_| {
             if let Some(page) = window.current_page() {
-                page.navigate_back();
+                page.copy_text();
+                window.show_toast("Copied to clipboard");
             }
         });
     }
@@ -482,11 +482,11 @@ impl MojitoriWindow {
     fn update_page_actions(&self) {
         let page = self.current_page();
         let ready = page.as_ref().is_some_and(|page| page.is_ready());
-        let show_back = page.as_ref().is_some_and(|page| page.showing_back_button());
 
         self.imp().save_button.set_visible(ready);
+        self.imp().save_button_start.set_visible(ready);
         self.imp().copy_button.set_visible(ready);
-        self.imp().back_button.set_visible(show_back);
+        self.imp().copy_button_start.set_visible(ready);
     }
 
     fn setup_drop_target(&self) {
@@ -562,17 +562,17 @@ impl MojitoriWindow {
             window.update_page_actions();
         });
 
-        let window = self.clone();
-        page.connect_back_state_notify(move |_| {
-            window.update_page_actions();
-        });
-
         // Each open image is its own tab.
         let tab_page = self.imp().tab_view.append(&page);
+
+        // Keep the header bar title in sync with this tab's own title property.
+        let window = self.clone();
+        tab_page.connect_title_notify(move |_| {
+            window.sync_title();
+        });
+
         tab_page.set_title(&title);
         self.imp().tab_view.set_selected_page(&tab_page);
-
-        self.sync_title();
 
         let weak_page = page.downgrade();
         let (sender, receiver) =
