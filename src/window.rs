@@ -68,6 +68,17 @@ mod imp {
                 window.save_dialog();
             });
 
+            klass.install_action(
+                "window.open-exported-file",
+                Some(glib::VariantTy::STRING),
+                |window, _, parameter| {
+                    let Some(path) = parameter.and_then(glib::Variant::get::<String>) else {
+                        return;
+                    };
+                    window.open_file_externally(&path);
+                },
+            );
+
             klass.install_action("window.close-tab", None, |window, _, _| {
                 window.close_current_tab();
             });
@@ -503,9 +514,17 @@ impl MojitoriWindow {
         format!("{stem}.md")
     }
 
-    /// Writes `page`'s current Markdown export to `file`.
+    /// Writes `page`'s current Markdown export to a file.
     fn write_markdown(&self, file: &gio::File, page: &MojitoriPage) {
         let markdown = page.export_markdown();
+
+        let filename = file
+            .basename()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "file".to_string());
+        let path = file
+            .path()
+            .map(|path| path.to_string_lossy().into_owned());
 
         let window = self.clone();
         file.replace_contents_async(
@@ -517,11 +536,41 @@ impl MojitoriWindow {
             move |result| {
                 if result.is_err() {
                     window.show_toast("Could not save file");
-                } else {
-                    window.show_toast("Saved");
+                    return;
                 }
+                window.show_saved_toast(&filename, path);
             },
         );
+    }
+
+    /// Shows a `Saved "<filename>"` toast.
+    fn show_saved_toast(&self, filename: &str, path: Option<String>) {
+        let title = format!("Saved \"{filename}\"");
+
+        let toast = match path {
+            Some(path) => adw::Toast::builder()
+                .title(title)
+                .button_label("Open")
+                .action_name("window.open-exported-file")
+                .action_target(&path.to_variant())
+                .build(),
+            None => adw::Toast::builder().title(title).build(),
+        };
+
+        self.imp().toast_overlay.add_toast(toast);
+    }
+
+    /// Opens `path` in the system's default handler for its file type.
+    fn open_file_externally(&self, path: &str) {
+        let file = gio::File::for_path(path);
+        let launcher = gtk::FileLauncher::new(Some(&file));
+
+        let window = self.clone();
+        launcher.launch(Some(self), gio::Cancellable::NONE, move |result| {
+            if result.is_err() {
+                window.show_toast("Could not open file");
+            }
+        });
     }
 
     fn update_page_actions(&self) {

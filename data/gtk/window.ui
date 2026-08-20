@@ -79,7 +79,7 @@
                                     <property name="icon-name">document-open-symbolic</property>
                                   </object>
                                 </child>
-                                <property name="tooltip-text" translatable="yes" context="tooltip for opening">Open Files</property>
+                                <property name="tooltip-text" translatable="yes" context="tooltip for opening">Open File</property>
                                 <property name="action-name">window.open</property>
                               </object>
                             </child>

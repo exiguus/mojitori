@@ -1,6 +1,6 @@
 /* bbox_layer.rs
  *
- * SPDX-FileCopyrightText: 2026 Haydn Trowell
+ * Copyright 2026 Haydn Trowell
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -8,7 +8,19 @@ use adw;
 use gtk::{glib, graphene, gsk, prelude::*, subclass::prelude::*};
 use std::cell::{Cell, RefCell};
 
+use crate::indexing::{reindex_after_delete, reindex_after_merge, reindex_after_move};
 use crate::page::ParagraphBox;
+
+/// Smallest rect that contains both `a` and `b`.
+fn union_rect(a: (f32, f32, f32, f32), b: (f32, f32, f32, f32)) -> (f32, f32, f32, f32) {
+    let (ax, ay, aw, ah) = a;
+    let (bx, by, bw, bh) = b;
+    let x_min = ax.min(bx);
+    let y_min = ay.min(by);
+    let x_max = (ax + aw).max(bx + bw);
+    let y_max = (ay + ah).max(by + bh);
+    (x_min, y_min, x_max - x_min, y_max - y_min)
+}
 
 mod imp {
     use super::*;
@@ -188,5 +200,76 @@ impl MojitoriBoundingBoxLayer {
             self.imp().focused.set(focused);
             self.queue_draw();
         }
+    }
+
+    /// Moves the box at `from` to `to`, keeping `hovered`/`focused` pointing
+    /// at the same logical box. Called alongside the matching row move in
+    /// `MojitoriPage::reorder_paragraph` when the user drag-reorders a
+    /// paragraph.
+    pub fn reorder_box(&self, from: usize, to: usize) {
+        if from == to {
+            return;
+        }
+
+        let imp = self.imp();
+        {
+            let mut boxes = imp.boxes.borrow_mut();
+            if from >= boxes.len() || to >= boxes.len() {
+                return;
+            }
+            let item = boxes.remove(from);
+            boxes.insert(to, item);
+        }
+
+        imp.hovered.set(reindex_after_move(imp.hovered.get(), from, to));
+        imp.focused.set(reindex_after_move(imp.focused.get(), from, to));
+
+        self.queue_draw();
+    }
+
+    /// Merges the box at `from` into the box at `into`: `into` keeps its
+    /// position and its rect becomes the union of the two original rects,
+    /// while `from` is removed.
+    pub fn merge_box(&self, from: usize, into: usize) {
+        if from == into {
+            return;
+        }
+
+        let imp = self.imp();
+        {
+            let mut boxes = imp.boxes.borrow_mut();
+            if from >= boxes.len() || into >= boxes.len() {
+                return;
+            }
+            let removed = boxes.remove(from);
+            let into_after_removal = if into > from { into - 1 } else { into };
+            if let Some(target) = boxes.get_mut(into_after_removal) {
+                target.rect = union_rect(target.rect, removed.rect);
+                target.text = format!("{}{}", target.text, removed.text);
+            }
+        }
+
+        imp.hovered.set(reindex_after_merge(imp.hovered.get(), from, into));
+        imp.focused.set(reindex_after_merge(imp.focused.get(), from, into));
+
+        self.queue_draw();
+    }
+
+    /// Removes the box at `index` entirely. Called alongside the matching
+    /// row removal in `MojitoriPage::delete_paragraph`.
+    pub fn remove_box(&self, index: usize) {
+        let imp = self.imp();
+        {
+            let mut boxes = imp.boxes.borrow_mut();
+            if index >= boxes.len() {
+                return;
+            }
+            boxes.remove(index);
+        }
+
+        imp.hovered.set(reindex_after_delete(imp.hovered.get(), index));
+        imp.focused.set(reindex_after_delete(imp.focused.get(), index));
+
+        self.queue_draw();
     }
 }

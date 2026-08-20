@@ -7,6 +7,7 @@
 mod application;
 mod bbox_layer;
 mod config;
+mod indexing;
 mod markdown;
 mod page;
 mod window;
