@@ -7,6 +7,7 @@
 use adw;
 use gtk::{glib, graphene, gsk, prelude::*, subclass::prelude::*};
 use std::cell::{Cell, RefCell};
+use std::sync::OnceLock;
 
 use crate::indexing::{reindex_after_delete, reindex_after_merge, reindex_after_move};
 use crate::page::ParagraphBox;
@@ -41,6 +42,18 @@ mod imp {
     }
 
     impl ObjectImpl for MojitoriBoundingBoxLayer {
+        fn signals() -> &'static [glib::subclass::Signal] {
+            static SIGNALS: OnceLock<Vec<glib::subclass::Signal>> = OnceLock::new();
+            SIGNALS.get_or_init(|| {
+                vec![
+                    // Emitted whenever `hovered` changes.
+                    glib::subclass::Signal::builder("hovered-changed")
+                        .param_types([i32::static_type()])
+                        .build(),
+                ]
+            })
+        }
+
         fn constructed(&self) {
             self.parent_constructed();
             let obj = self.obj();
@@ -183,9 +196,29 @@ impl MojitoriBoundingBoxLayer {
     /// Sets which box (by index into the list passed to `set_boxes`) is
     /// drawn highlighted.
     pub fn set_hovered(&self, hovered: Option<usize>) {
+        self.update_hovered(hovered);
+    }
+
+    /// Connects to `hovered-changed`, emitted any time `hovered` changes value.
+    pub fn connect_hovered_changed<F: Fn(&Self, Option<usize>) + 'static>(
+        &self,
+        f: F,
+    ) -> glib::SignalHandlerId {
+        self.connect_local("hovered-changed", false, move |values| {
+            let widget = values[0].get::<Self>().unwrap();
+            let raw = values[1].get::<i32>().unwrap();
+            f(&widget, (raw >= 0).then_some(raw as usize));
+            None
+        })
+    }
+
+    /// Single choke point for changing `hovered`.
+    fn update_hovered(&self, hovered: Option<usize>) {
         if self.imp().hovered.get() != hovered {
             self.imp().hovered.set(hovered);
             self.queue_draw();
+            let raw = hovered.map(|i| i as i32).unwrap_or(-1);
+            self.emit_by_name::<()>("hovered-changed", &[&raw]);
         }
     }
 
@@ -221,9 +254,10 @@ impl MojitoriBoundingBoxLayer {
             boxes.insert(to, item);
         }
 
-        imp.hovered.set(reindex_after_move(imp.hovered.get(), from, to));
+        let hovered = reindex_after_move(imp.hovered.get(), from, to);
         imp.focused.set(reindex_after_move(imp.focused.get(), from, to));
 
+        self.update_hovered(hovered);
         self.queue_draw();
     }
 
@@ -249,9 +283,10 @@ impl MojitoriBoundingBoxLayer {
             }
         }
 
-        imp.hovered.set(reindex_after_merge(imp.hovered.get(), from, into));
+        let hovered = reindex_after_merge(imp.hovered.get(), from, into);
         imp.focused.set(reindex_after_merge(imp.focused.get(), from, into));
 
+        self.update_hovered(hovered);
         self.queue_draw();
     }
 
@@ -267,9 +302,10 @@ impl MojitoriBoundingBoxLayer {
             boxes.remove(index);
         }
 
-        imp.hovered.set(reindex_after_delete(imp.hovered.get(), index));
+        let hovered = reindex_after_delete(imp.hovered.get(), index);
         imp.focused.set(reindex_after_delete(imp.focused.get(), index));
 
+        self.update_hovered(hovered);
         self.queue_draw();
     }
 }

@@ -4,24 +4,20 @@ Extract text from images
 
 ## Features
 
-High-performance optical character recognition for extracting text from image files.
-
-- **High accuracy**: Built on PP-OCRv6, a lightweight, high-performance OCR inference engine.
+- **High accuracy**: Built on PP-OCRv6, a lightweight, high-performance optical character recognition engine.
 - **Multilingual**: Can extract text from English, Chinese, Japanese, and 46 Latin-script languages.
 - **Fully offline**: No internet connection required.
 - **Hardware accelerated**: Runs on Intel NPUs if available, falling back to GPU and CPU.
 
-## Installation
-
 <!--
-### Flatpak
+## Installation
 
 The latest official release can be downloaded from Flathub.
 
 <a href='https://flathub.org/apps/details/net.trowell.mojitori'><img width='240' alt='Download on Flathub' src='https://flathub.org/api/badge?svg&locale=en'/></a>
 -->
 
-### GNOME Builder
+## Testing
 
 GNOME Builder offers the easiest method to build and test Mojitori. Clone the repository and press the “Run Project” button to compile.
 

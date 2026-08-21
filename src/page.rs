@@ -426,6 +426,26 @@ mod imp {
             });
             zoom_view.add_controller(bbox_motion_controller);
 
+            // The reverse direction.
+            let list_box = self.paragraph_list.get();
+            let last_hovered_row: Rc<Cell<Option<usize>>> = Rc::new(Cell::new(None));
+            self.bbox_layer
+                .get()
+                .expect("bbox_layer not yet set")
+                .connect_hovered_changed(move |_, hovered| {
+                    if let Some(previous) = last_hovered_row.take() {
+                        if let Some(row) = list_box.row_at_index(previous as i32) {
+                            row.remove_css_class("paragraph-hover");
+                        }
+                    }
+                    if let Some(index) = hovered {
+                        if let Some(row) = list_box.row_at_index(index as i32) {
+                            row.add_css_class("paragraph-hover");
+                        }
+                    }
+                    last_hovered_row.set(hovered);
+                });
+
             // Click-to-focus on the image side.
             let click_gesture = gtk::GestureClick::new();
             let press_point: Rc<Cell<Option<(f64, f64)>>> = Rc::new(Cell::new(None));
@@ -770,6 +790,23 @@ impl MojitoriPage {
             // that reference directly.
             let row = gtk::ListBoxRow::builder().child(&text_view).build();
             row.add_css_class("paragraph-row");
+
+            // Mirrors GTK's own hover tracking onto the bbox layer.
+            if let Some(bbox_layer) = imp.bbox_layer.get() {
+                let bbox_layer = bbox_layer.clone();
+                let row_for_hover = row.clone();
+                row.connect_state_flags_changed(move |row, previous_flags| {
+                    let is_hovered = row.state_flags().contains(gtk::StateFlags::PRELIGHT);
+                    if is_hovered == previous_flags.contains(gtk::StateFlags::PRELIGHT) {
+                        return;
+                    }
+                    if is_hovered {
+                        bbox_layer.set_hovered(Some(row_for_hover.index().max(0) as usize));
+                    } else {
+                        bbox_layer.set_hovered(None);
+                    }
+                });
+            }
 
             // Whole-row drag-to-reorder. Reads the row's *current* index
             // at drag-start, so it stays correct across earlier reorders.

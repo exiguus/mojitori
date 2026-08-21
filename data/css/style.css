@@ -82,6 +82,12 @@
     margin-bottom: 3px;
 }
 
+.paragraph-row:hover,
+.paragraph-row.paragraph-hover {
+    border-color: alpha(var(--accent-color), 0.35);
+    background-color: alpha(var(--accent-color), 0.05);
+}
+
 .paragraph-row:focus-within {
     border-color: var(--accent-color);
     background-color: alpha(var(--accent-color), 0.08);
