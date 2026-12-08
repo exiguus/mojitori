@@ -7,7 +7,7 @@ Extract text from images
 - **High accuracy**: Built on PP-OCRv6, a lightweight, high-performance optical character recognition engine.
 - **Multilingual**: Can extract text from English, Chinese, Japanese, and 46 Latin-script languages.
 - **Fully offline**: No internet connection required.
-- **Hardware accelerated**: Runs on Intel NPUs if available, falling back to GPU and CPU.
+- **Hardware accelerated**: GPU accelerated, falling back to CPU.
 
 <!--
 ## Installation
@@ -30,4 +30,3 @@ The [GNOME Code of Conduct](https://conduct.gnome.org/) applies when interacting
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-

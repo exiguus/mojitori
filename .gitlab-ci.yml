@@ -1,7 +1,7 @@
 include: 'https://gitlab.gnome.org/GNOME/citemplates/raw/master/flatpak/flatpak_ci_initiative.yml'
 
 flatpak:
-    image: 'quay.io/gnome_infrastructure/gnome-runtime-images:gnome-50'
+    image: 'quay.io/gnome_infrastructure/gnome-runtime-images:gnome-51'
     variables:
         MANIFEST_PATH: "net.trowell.mojitori.json"
         FLATPAK_MODULE: "mojitori"

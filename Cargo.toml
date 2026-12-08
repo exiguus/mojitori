@@ -1,6 +1,6 @@
 [package]
 name = "mojitori"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 
 [dependencies]
@@ -9,5 +9,4 @@ async-channel = { version = "2.5" }
 gettext-rs = { version = "0.7", features = ["gettext-system"] }
 gtk = { version = "0.11", package = "gtk4", features = ["gnome_50"] }
 image = { version = "0.25" }
-oar-ocr = { version = "0.7", features = ["openvino"] }
-ort = "2.0.0-rc.12"
+oar-ocr = { version = "0.11", default-features = false, features = ["webgpu", "simd"] }

@@ -140,19 +140,11 @@ fn get_structure() -> Result<Arc<OARStructure>, String> {
 
             let ort_config = OrtSessionConfig::new()
                 .with_execution_providers(vec![
-                    // Try an Intel NPU via OpenVINO first.
-                    OrtExecutionProvider::OpenVINO {
-                        device_type: Some("NPU".to_string()),
-                        num_threads: None,
-                    },
-                    // Try an Intel GPU via OpenVINO second.
-                    OrtExecutionProvider::OpenVINO {
-                        device_type: Some("GPU".to_string()),
-                        num_threads: None,
-                    },
-                    // Try a generic GPU via WebGPU third.
-                    // TODO: Add WebGPU so we get hardware acceleration on a wider range of devices!
-                    // Fall back to CPU.
+                    // Try the GPU via WebGPU (Dawn, which uses Vulkan on Linux)
+                    // first. This works across vendors and architectures.
+                    OrtExecutionProvider::WebGPU,
+                    // Fall back to CPU. Operators the WebGPU provider doesn't
+                    // implement are also assigned to CPU automatically.
                     OrtExecutionProvider::CPU,
                 ])
                 .with_log_severity_level(if cfg!(debug_assertions) { 0 } else { 3 });
