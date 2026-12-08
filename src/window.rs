@@ -432,7 +432,9 @@ impl MojitoriWindow {
         let window = self.clone();
         self.imp().tab_view.connect_create_window(move |_| {
             let app = window.application()?;
-            let app = app.downcast::<crate::application::MojitoriApplication>().ok()?;
+            let app = app
+                .downcast::<crate::application::MojitoriApplication>()
+                .ok()?;
             let new_window = app.new_window();
             new_window.present();
             Some(new_window.imp().tab_view.get())
@@ -515,9 +517,7 @@ impl MojitoriWindow {
             .basename()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_else(|| "file".to_string());
-        let path = file
-            .path()
-            .map(|path| path.to_string_lossy().into_owned());
+        let path = file.path().map(|path| path.to_string_lossy().into_owned());
 
         let window = self.clone();
         file.replace_contents_async(

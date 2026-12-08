@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-use adw;
 use gtk::{glib, graphene, gsk, prelude::*, subclass::prelude::*};
 use std::cell::{Cell, RefCell};
 use std::sync::OnceLock;
@@ -255,7 +254,8 @@ impl MojitoriBoundingBoxLayer {
         }
 
         let hovered = reindex_after_move(imp.hovered.get(), from, to);
-        imp.focused.set(reindex_after_move(imp.focused.get(), from, to));
+        imp.focused
+            .set(reindex_after_move(imp.focused.get(), from, to));
 
         self.update_hovered(hovered);
         self.queue_draw();
@@ -284,7 +284,8 @@ impl MojitoriBoundingBoxLayer {
         }
 
         let hovered = reindex_after_merge(imp.hovered.get(), from, into);
-        imp.focused.set(reindex_after_merge(imp.focused.get(), from, into));
+        imp.focused
+            .set(reindex_after_merge(imp.focused.get(), from, into));
 
         self.update_hovered(hovered);
         self.queue_draw();
@@ -303,7 +304,8 @@ impl MojitoriBoundingBoxLayer {
         }
 
         let hovered = reindex_after_delete(imp.hovered.get(), index);
-        imp.focused.set(reindex_after_delete(imp.focused.get(), index));
+        imp.focused
+            .set(reindex_after_delete(imp.focused.get(), index));
 
         self.update_hovered(hovered);
         self.queue_draw();

@@ -200,10 +200,7 @@ mod merge_text_tests {
     #[test]
     fn half_width_punctuation_before_cjk_gets_a_space() {
         assert_eq!(
-            merged_text(
-                "一冊だと思います!",
-                "ありがとう、南高先生!"
-            ),
+            merged_text("一冊だと思います!", "ありがとう、南高先生!"),
             "一冊だと思います! ありがとう、南高先生!"
         );
     }
@@ -396,9 +393,8 @@ mod imp {
             // handlers above do), since this fires independently of any
             // enter/leave transition.
             zoom_level_button.connect_active_notify(move |button| {
-                revealer.set_reveal_child(
-                    button.is_active() || motion_controller.contains_pointer(),
-                );
+                revealer
+                    .set_reveal_child(button.is_active() || motion_controller.contains_pointer());
             });
 
             // Hit-tests paragraph boxes as the pointer moves over the image,
@@ -433,16 +429,14 @@ mod imp {
                 .get()
                 .expect("bbox_layer not yet set")
                 .connect_hovered_changed(move |_, hovered| {
-                    if let Some(previous) = last_hovered_row.take() {
-                        if let Some(row) = list_box.row_at_index(previous as i32) {
+                    if let Some(previous) = last_hovered_row.take()
+                        && let Some(row) = list_box.row_at_index(previous as i32) {
                             row.remove_css_class("paragraph-hover");
                         }
-                    }
-                    if let Some(index) = hovered {
-                        if let Some(row) = list_box.row_at_index(index as i32) {
+                    if let Some(index) = hovered
+                        && let Some(row) = list_box.row_at_index(index as i32) {
                             row.add_css_class("paragraph-hover");
                         }
-                    }
                     last_hovered_row.set(hovered);
                 });
 
@@ -491,7 +485,9 @@ mod imp {
             let list_box = self.paragraph_list.get();
             let obj = self.obj().clone();
             list_click_gesture.connect_released(move |_, n_press, x, y| {
-                let index = list_box.row_at_y(y as i32).map(|row| row.index().max(0) as usize);
+                let index = list_box
+                    .row_at_y(y as i32)
+                    .map(|row| row.index().max(0) as usize);
 
                 // A click landing on the paragraph currently being edited
                 // is a click *inside* it, so leave it entirely
@@ -509,11 +505,10 @@ mod imp {
                 }
 
                 obj.set_focused_paragraph(index);
-                if n_press == 2 {
-                    if let Some(index) = index {
+                if n_press == 2
+                    && let Some(index) = index {
                         obj.activate_paragraph_editing(index, Some((x, y)));
                     }
-                }
             });
             self.paragraph_list.add_controller(list_click_gesture);
 
@@ -521,16 +516,14 @@ mod imp {
             // bounding box); Return/Enter activates editing on it.
             let key_controller = gtk::EventControllerKey::new();
             let obj = self.obj().clone();
-            key_controller.connect_key_pressed(move |_, keyval, _keycode, _state| {
-                match keyval {
-                    gdk::Key::Delete if obj.delete_focused_paragraph() => glib::Propagation::Stop,
-                    gdk::Key::Return | gdk::Key::KP_Enter
-                        if obj.activate_focused_paragraph_editing() =>
-                    {
-                        glib::Propagation::Stop
-                    }
-                    _ => glib::Propagation::Proceed,
+            key_controller.connect_key_pressed(move |_, keyval, _keycode, _state| match keyval {
+                gdk::Key::Delete if obj.delete_focused_paragraph() => glib::Propagation::Stop,
+                gdk::Key::Return | gdk::Key::KP_Enter
+                    if obj.activate_focused_paragraph_editing() =>
+                {
+                    glib::Propagation::Stop
                 }
+                _ => glib::Propagation::Proceed,
             });
             self.paragraph_list.add_controller(key_controller);
 
@@ -606,11 +599,10 @@ mod imp {
 
             let obj = self.obj().clone();
             self.obj().connect_unmap(move |_| {
-                if let Some(handler_id) = obj.imp().root_focus_handler.take() {
-                    if let Some(root) = obj.root() {
+                if let Some(handler_id) = obj.imp().root_focus_handler.take()
+                    && let Some(root) = obj.root() {
                         root.disconnect(handler_id);
                     }
-                }
             });
         }
     }
@@ -761,14 +753,12 @@ impl MojitoriPage {
                     if let Some(row) = text_view_for_exit_edit
                         .ancestor(gtk::ListBoxRow::static_type())
                         .and_downcast::<gtk::ListBoxRow>()
-                    {
-                        if !row.grab_focus() {
+                        && !row.grab_focus() {
                             #[cfg(debug_assertions)]
                             eprintln!(
                                 "[focus] grab_focus() returned false restoring focus to row after exiting edit mode"
                             );
                         }
-                    }
                     glib::Propagation::Stop
                 });
                 text_view.add_controller(key_controller);
@@ -782,7 +772,11 @@ impl MojitoriPage {
                     "[CSS] paragraph {index}: kind={:?} class=\"{}\" rect=({x:.0}, {y:.0}, {w:.0}, {h:.0}) text={preview:?}{}",
                     paragraph.kind,
                     paragraph.kind.css_class(),
-                    if paragraph.text.chars().count() > 40 { "…" } else { "" }
+                    if paragraph.text.chars().count() > 40 {
+                        "…"
+                    } else {
+                        ""
+                    }
                 );
             }
 
@@ -890,7 +884,9 @@ impl MojitoriPage {
             Some(row) => {
                 if !row.grab_focus() {
                     #[cfg(debug_assertions)]
-                    eprintln!("[focus] grab_focus() returned false in set_focused_paragraph({index:?})");
+                    eprintln!(
+                        "[focus] grab_focus() returned false in set_focused_paragraph({index:?})"
+                    );
                 }
             }
             None => {
@@ -1221,13 +1217,12 @@ impl MojitoriPage {
             .drop_indicator
             .take()
             .and_then(|previous| previous.indicator_row(count));
-        if let Some(index) = previous_indicator_index {
-            if let Some(row) = list_box.row_at_index(index as i32) {
+        if let Some(index) = previous_indicator_index
+            && let Some(row) = list_box.row_at_index(index as i32) {
                 row.remove_css_class("paragraph-drop-before");
                 row.remove_css_class("paragraph-drop-after");
                 row.remove_css_class("paragraph-drop-merge");
             }
-        }
 
         if let Some(zone) = zone {
             match zone {
