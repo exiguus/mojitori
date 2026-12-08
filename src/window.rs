@@ -127,7 +127,7 @@ fn get_structure() -> Result<Arc<OARStructure>, String> {
     STRUCTURE_ENGINE
         .get_or_init(|| {
             let models = models_dir();
-            let layout = models.join("layout/pp-doclayoutv3.onnx");
+            let layout = models.join("layout/pp-doclayoutv4.onnx");
             let det = models.join("det/inference.onnx");
             let rec = models.join("rec/inference.onnx");
             let dict = models.join("rec/ppocrv6_dict.txt");
@@ -135,7 +135,7 @@ fn get_structure() -> Result<Arc<OARStructure>, String> {
             let textline_ori = models.join("textline_ori/PP-LCNet_x1_0_textline_ori_infer.onnx");
             // NOTE: I've dropped the UVDOC model. It tended to make images rather blurry, which affected OCR quality.
             let table_cls = models.join("table/pp-lcnet_x1_0_table_cls.onnx");
-            let table_structure = models.join("table/slanet.onnx");
+            let table_structure = models.join("table/slanet_plus.onnx");
             let table_structure_dict = models.join("table/table_structure_dict_ch.txt");
 
             let ort_config = OrtSessionConfig::new()
@@ -150,6 +150,7 @@ fn get_structure() -> Result<Arc<OARStructure>, String> {
                 .with_log_severity_level(if cfg!(debug_assertions) { 0 } else { 3 });
 
             OARStructureBuilder::new(layout)
+                .layout_model_name("PP-DocLayoutV4")
                 .with_document_orientation(doc_ori)
                 .with_text_line_orientation(textline_ori)
                 .with_table_classification(table_cls)

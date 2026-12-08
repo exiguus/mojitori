@@ -91,7 +91,7 @@
                 },
                 {
                     "type" : "file",
-                    "url" : "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/ppocr/utils/dict/ppocrv6_dict.txt",
+                    "url" : "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/b03f46425e8ff4442b268ce449e3eef758146cd4/ppocr/utils/dict/ppocrv6_dict.txt",
                     "sha256" : "b5f2bfe2bdd9448429e3e82b51c789775d9b42f2403d082b00662eb77e401c5d",
                     "dest" : "rec"
                 },
@@ -109,8 +109,8 @@
                 },
                 {
                     "type" : "file",
-                    "url" : "https://github.com/GreatV/oar-ocr/releases/download/v0.6.0/pp-doclayoutv3.onnx",
-                    "sha256" : "1a7ec3812d239ad14debb87e38273012558fea27ac10b44b61260e3a88358e39",
+                    "url" : "https://github.com/GreatV/oar-ocr/releases/download/v0.11.2/pp-doclayoutv4.onnx",
+                    "sha256" : "88729081d05408c7435a0c8766dc62f03d655767cca220bae00742e7a0cdf49a",
                     "dest" : "layout"
                 },
                 {
@@ -121,8 +121,8 @@
                 },
                 {
                     "type" : "file",
-                    "url" : "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/slanet.onnx",
-                    "sha256" : "ebb506f2af6ba26502bb857b6f82a06af12c5231a1c52146a473b2c90205df3b",
+                    "url" : "https://github.com/GreatV/oar-ocr/releases/download/v0.3.0/slanet_plus.onnx",
+                    "sha256" : "3a96a71719247c5d94992fca31266b598c54740388de371f0c75077e2a9e0b55",
                     "dest" : "table"
                 },
                 {

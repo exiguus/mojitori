@@ -17,10 +17,6 @@ The latest official release can be downloaded from Flathub.
 <a href='https://flathub.org/apps/details/net.trowell.mojitori'><img width='240' alt='Download on Flathub' src='https://flathub.org/api/badge?svg&locale=en'/></a>
 -->
 
-## Testing
-
-GNOME Builder offers the easiest method to build and test Mojitori. Clone the repository and press the “Run Project” button to compile.
-
 ## Code of Conduct
 
 The [GNOME Code of Conduct](https://conduct.gnome.org/) applies when interacting with this project.
