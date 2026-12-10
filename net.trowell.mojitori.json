@@ -15,9 +15,6 @@
     ],
     "build-options" : {
         "append-path" : "/usr/lib/sdk/rust-stable/bin",
-        "build-args" : [
-            "--share=network"
-        ],
         "env" : {
             "ORT_LIB_PATH" : "/app/lib",
             "ORT_PREFER_DYNAMIC_LINK" : "1",
@@ -147,10 +144,16 @@
             "buildsystem" : "meson",
             "sources" : [
                 {
-                    "type" : "git",
-                    "url" : "file:///var/home/haydn/Projects"
+                    "type" : "dir",
+                    "path" : ".",
+                    "skip" : [
+                        ".flatpak-builder",
+                        "build",
+                        "repo",
+                        "*.flatpak"
+                    ]
                 }
-            ],
+            ]
             "config-opts" : [
                 "--libdir=lib"
             ]
