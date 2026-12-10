@@ -106,6 +106,7 @@ impl MojitoriApplication {
             .application_name("Mojitori")
             .application_icon("net.trowell.mojitori")
             .developer_name("Haydn Trowell")
+            .artists(["Jakub Steiner https://jimmac.eu/"])
             .version(VERSION)
             .developers(vec!["Haydn Trowell"])
             .license_type(gtk::License::Gpl30)

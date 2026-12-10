@@ -33,7 +33,7 @@
                     </child>
                     <property name="content">
                       <object class="AdwStatusPage" id="empty_page">
-                        <property name="icon-name">insert-image-symbolic</property>
+                        <property name="icon-name">net.trowell.mojitori-symbolic</property>
                         <property name="title" translatable="yes">Extract Text From Images</property>
                         <property name="description" translatable="yes">Drag and drop or open a file</property>
                         <property name="vexpand">True</property>
