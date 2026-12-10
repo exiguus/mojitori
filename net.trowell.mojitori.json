@@ -15,6 +15,9 @@
     ],
     "build-options" : {
         "append-path" : "/usr/lib/sdk/rust-stable/bin",
+        "build-args" : [
+            "--share=network"
+        ],
         "env" : {
             "ORT_LIB_PATH" : "/app/lib",
             "ORT_PREFER_DYNAMIC_LINK" : "1",
