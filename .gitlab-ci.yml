@@ -3,7 +3,7 @@ include: 'https://gitlab.gnome.org/GNOME/citemplates/raw/master/flatpak/flatpak_
 flatpak:
     image: 'quay.io/gnome_infrastructure/gnome-runtime-images:gnome-51'
     variables:
-        MANIFEST_PATH: "net.trowell.mojitori.json"
+        MANIFEST_PATH: "net.trowell.mojitori.Devel.json"
         FLATPAK_MODULE: "mojitori"
         APP_ID: "net.trowell.mojitori"
         RUNTIME_REPO: "https://flathub.org/repo/flathub.flatpakrepo"

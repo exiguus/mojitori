@@ -152,7 +152,7 @@
                     "type" : "git",
                     "url" : "https://gitlab.gnome.org/haydn/mojitori.git",
                     "tag" : "0.2.0",
-                    "commit" : "45251effdb5e4cf7638072ab4db1c62609afde7e"
+                    "commit" : "685714982221ed0853be34a5ac96296dbbcd15cd"
                 }
             ]
         }
