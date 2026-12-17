@@ -24,7 +24,11 @@ run_command(
 cargo_bin  = find_program('cargo')
 cargo_opt  = [ '--manifest-path', meson.project_source_root() / 'Cargo.toml' ]
 cargo_opt += [ '--target-dir', meson.project_build_root()  / 'src' ]
-cargo_env  = [ 'CARGO_HOME=' + meson.project_build_root()  / 'cargo-home' ]
+cargo_home = run_command('sh', '-c', 'printf %s "$CARGO_HOME"', check: true).stdout().strip()
+if cargo_home == ''
+  cargo_home = meson.project_build_root() / 'cargo-home'
+endif
+cargo_env  = [ 'CARGO_HOME=' + cargo_home ]
 
 if get_option('buildtype') == 'release'
   cargo_opt += [ '--release' ]
