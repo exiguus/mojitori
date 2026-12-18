@@ -13,7 +13,7 @@ use oar_ocr::{
     prelude::*,
 };
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{Arc, OnceLock, mpsc},
 };
 
@@ -171,6 +171,26 @@ fn get_structure() -> Result<Arc<OARStructure>, String> {
                 .map_err(|e| format!("Failed to load structure analysis models: {e}"))
         })
         .clone()
+}
+
+pub fn recognize_text(path: &Path) -> Result<String, String> {
+    let image = oar_ocr::utils::load_image(path)
+        .map_err(|e| format!("Failed to load image: {e}"))?;
+    let (orig_width, orig_height) = (image.width() as f32, image.height() as f32);
+    let structure = get_structure()?;
+    let result = structure
+        .predict_images(vec![image])
+        .into_iter()
+        .next()
+        .ok_or_else(|| "OCR returned no result".to_string())?
+        .map_err(|e| format!("OCR failed: {e}"))?;
+    let paragraphs = structure_result_to_paragraphs(&result, orig_width, orig_height);
+
+    Ok(paragraphs
+        .into_iter()
+        .map(|paragraph| paragraph.text)
+        .collect::<Vec<_>>()
+        .join("\n"))
 }
 
 const ORIENTATION_ANGLE_IS_CLOCKWISE: bool = false;

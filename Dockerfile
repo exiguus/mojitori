@@ -80,6 +80,7 @@ RUN --mount=type=cache,id=mojitori-downloads,target=/tmp/downloads,sharing=locke
     glib-compile-schemas /tmp/package/usr/share/glib-2.0/schemas; \
     mkdir -p "/tmp/package$runtime_libdir" /out; \
     cp -a "$runtime_libdir"/libonnxruntime.so* "$runtime_libdir"/libonnxruntime_providers_shared.so "/tmp/package$runtime_libdir/"; \
+    patchelf --set-rpath '$ORIGIN' "/tmp/package$runtime_libdir/libonnxruntime.so.1.27.0"; \
     mkdir -p /tmp/package/DEBIAN; \
         mkdir -p debian; \
         printf 'Source: mojitori\nSection: graphics\nPriority: optional\nMaintainer: Mojitori contributors\n\nPackage: mojitori\nArchitecture: any\nDepends: ${shlibs:Depends}\nDescription: Extract text from images with OCR\n' > debian/control; \
