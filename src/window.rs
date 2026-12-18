@@ -17,7 +17,10 @@ use std::{
     sync::{Arc, OnceLock, mpsc},
 };
 
-use crate::page::{MojitoriPage, ParagraphBox, ParagraphKind};
+use crate::{
+    config::PKGDATADIR,
+    page::{MojitoriPage, ParagraphBox, ParagraphKind},
+};
 
 mod imp {
     use super::*;
@@ -115,8 +118,12 @@ fn models_dir() -> PathBuf {
     if flatpak_path.exists() {
         flatpak_path
     } else {
-        // Fallback
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/models")
+        let installed_path = PathBuf::from(PKGDATADIR).join("models");
+        if installed_path.exists() {
+            installed_path
+        } else {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/models")
+        }
     }
 }
 

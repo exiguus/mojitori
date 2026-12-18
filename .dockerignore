@@ -1,0 +1,9 @@
+.git
+.flatpak-builder
+_build
+build
+builddir
+build-dir
+dist
+target
+*.flatpak
